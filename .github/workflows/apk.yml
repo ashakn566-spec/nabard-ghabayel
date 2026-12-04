@@ -35,11 +35,12 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk NabardGhabayel.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.7.0
-          name: نبرد قبایل 0.7.0
+          tag_name: v0.7.1
+          name: نبرد قبایل 0.7.1
+          make_latest: true
           files: NabardGhabayel.apk
           body: |
-            نسخه ۰.۷ بازی نبرد قبایل برای اندروید.
+            نسخه ۰.۷.۱ بازی نبرد قبایل برای اندروید.
             لینک را در گوشی باز کنید و نصب را تأیید کنید.
             اگر نسخه قدیمی نصب است و نصب نشد، اول همان نسخه را حذف کنید.
         env:

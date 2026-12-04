@@ -1,0 +1,46 @@
+name: ساخت APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: نصب ابزار اندروید
+        run: |
+          set -e
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: امضا و ساخت
+        run: |
+          set -e
+          keytool -genkeypair -keystore "$RUNNER_TEMP/nabard.keystore" -storepass nabard123 -keypass nabard123 -alias nabard -dname "CN=DA Studio, O=DA Studio, C=IR" -keyalg RSA -keysize 2048 -validity 10000
+          export KEYSTORE="$RUNNER_TEMP/nabard.keystore"
+          export STORE_PASS=nabard123
+          export KEY_ALIAS=nabard
+          export KEY_PASS=nabard123
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk NabardGhabayel.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.7.0
+          name: نبرد قبایل 0.7.0
+          files: NabardGhabayel.apk
+          body: |
+            نسخه ۰.۷ بازی نبرد قبایل برای اندروید.
+            لینک را در گوشی باز کنید و نصب را تأیید کنید.
+            اگر نسخه قدیمی نصب است و نصب نشد، اول همان نسخه را حذف کنید.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
